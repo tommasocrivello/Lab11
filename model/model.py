@@ -5,6 +5,8 @@ from database.dao import DAO
 class Model:
     def __init__(self):
         self.G = nx.Graph()
+        self._stazioni = []
+        self._id_map = {}
 
     def build_graph(self, year: int):
         """
@@ -14,6 +16,17 @@ class Model:
         :param year: anno limite fino al quale selezionare le tratte da includere.
         """
         # TODO
+        self.G.clear()
+
+        self._stazioni = DAO.read_all_stazioni()
+        for s in self._stazioni:
+            self._id_map[s.id] = s
+
+        tratte = DAO.read_tratte_by_year(year)
+        for row in tratte:
+            u = self._id_map[row[0]]
+            v = self._id_map[row[1]]
+            self.G.add_edge(u, v)
 
     def get_nodes(self):
         """
@@ -21,6 +34,7 @@ class Model:
         :return: lista delle stazioni presenti nel grafo.
         """
         # TODO
+        return list(self.G.nodes())
 
     def get_num_neighbors(self, node):
         """
@@ -29,6 +43,7 @@ class Model:
         :return: numero di vicini diretti del nodo indicato
         """
         # TODO
+        return len(list(self.G.neighbors(node)))
 
     def get_num_connected_components(self):
         """
@@ -36,6 +51,7 @@ class Model:
         :return: numero di componenti connesse
         """
         # TODO
+        return len(list(nx.connected_components(self.G)))
 
     def get_reachable(self, start):
         """

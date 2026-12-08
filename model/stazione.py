@@ -16,4 +16,7 @@ class Stazione:
         return hash(self.id)
 
     def __str__(self):
-        return f"{self.nome} ({self.localita})"
+        return f"[{self.id}] {self.nome} ({self.localita})"
+
+    def __lt__(self, other):
+        return self.id < other.id

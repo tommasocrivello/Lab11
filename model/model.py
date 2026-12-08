@@ -34,7 +34,7 @@ class Model:
         :return: lista delle stazioni presenti nel grafo.
         """
         # TODO
-        return list(self.G.nodes())
+        return sorted(self.G.nodes())
 
     def get_num_neighbors(self, node):
         """

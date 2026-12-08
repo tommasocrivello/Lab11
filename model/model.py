@@ -1,6 +1,6 @@
 import networkx as nx
 from database.dao import DAO
-
+from collections import deque
 
 class Model:
     def __init__(self):
@@ -71,3 +71,50 @@ class Model:
         """
 
         # TODO
+        a = self.get_reachable_bfs_tree(start)
+        b = self.get_reachable_recursive(start)
+        c = self.get_reachable_iterative(start)
+
+        # Confronto rapido in console per verificare che tutte le tecniche trovino gli stessi nodi
+        print(f"BFS NetworkX: {len(a)} | DFS ricorsiva: {len(b)} | Iterativa: {len(c)}")
+
+        return b  # Puoi restituire a, b o c (hanno gli stessi nodi, cambia solo l'ordine)
+
+    # --- TECNICA 1: NetworkX (bfs_tree / dfs_tree) ---
+    def get_reachable_bfs_tree(self, start):
+        albero = nx.bfs_tree(self.G, start)
+        raggiungibili = list(albero.nodes())
+        raggiungibili.remove(start)  # Escludo il nodo di partenza
+        return raggiungibili
+
+    # --- TECNICA 2: DFS Ricorsiva (stile Week 11) ---
+    def get_reachable_recursive(self, start):
+        visitati = set()
+        elenco_nodi = []
+
+        def ricorsione(nodo):
+            visitati.add(nodo)
+            elenco_nodi.append(nodo)
+            for vicino in self.G.neighbors(nodo):
+                if vicino not in visitati:
+                    ricorsione(vicino)
+
+        ricorsione(start)
+        elenco_nodi.remove(start)  # Escludo il nodo di partenza
+        return elenco_nodi
+
+    # --- TECNICA 3: Algoritmo Iterativo (BFS con deque) ---
+    def get_reachable_iterative(self, start):
+        visitati = []
+        da_visitare = deque([start])
+
+        while da_visitare:
+            nodo = da_visitare.popleft()
+            if nodo not in visitati:
+                visitati.append(nodo)
+                for vicino in self.G.neighbors(nodo):
+                    if vicino not in visitati:
+                        da_visitare.append(vicino)
+
+        visitati.remove(start)  # Escludo il nodo di partenza
+        return visitati
